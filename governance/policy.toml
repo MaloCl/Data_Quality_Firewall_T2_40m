@@ -28,19 +28,19 @@ max_blocking_reject_pct_on_clean_data = 1.0
 # The person's name only appears here, never in alerts.
 [roles.lead]
 label = "Owner & Lead"
-person = "<first last>"
+person = "Malo Clement"
 
 [roles.steward]
 label = "Steward"
-person = "<first last>"
+person = "Louis Lazauche"
 
 [roles.custodian]
 label = "Custodian"
-person = "<first last>"
+person = "Tristan Garnier"
 
 [roles.quality_privacy]
 label = "Quality & Privacy"
-person = "<first last>"
+person = "Raphael Soave"
 
 [roles.partner]
 label = "DVF partner (file provider, external, simulated)"

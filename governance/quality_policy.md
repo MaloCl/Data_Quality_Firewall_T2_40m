@@ -1,25 +1,25 @@
 # Quality Policy — DVF Firewall
 
-| Version | Owner | Approved by | Date | Next review |
-|---|---|---|---|---|
-| 1.0 | Owner & Lead | Owner & Lead | 2026-12-01 | 2026-12-02 (after calibration on the real file) |
+| Version | Owner | Approved by | Date |
+|---|---|---|---|
+| 1.0 | Owner & Lead | Owner & Lead | 2026-12-01 |
 
 The figures in this policy (thresholds, recipients) are also in `governance/policy.toml`, which the code reads. If they disagree, this document prevails and the file is fixed through a PR.
 
 ## 1. Purpose and scope
 
 Every night a partner drops a CSV of property transactions (geo-dvf format, one département, see `docs/data_source.md`). Row by row, the firewall decides what enters `sales_clean`, the table used by price analyses.
-This policy sets: what we measure (§2), what blocks (§3), how a day is scored (§4), who is alerted (§5), how quarantine is handled (§6), who owns the rules (§7), how rules change (§8) and how people are protected (§9).
+This policy sets: what we measure, what blocks , how a day is scored , who is alerted , how quarantine is handled , who owns the rules , how rules change and how people are protected .
 
 ## 2. Quality dimensions
 
 | Dimension (code) | Definition | Example rule |
 |---|---|---|
-| Completeness (`completeness`) | Required fields are filled and the file has a plausible volume. | `id_mutation` not null |
-| Validity (`validity`) | Each value matches its format, type and allowed domain. | 5-digit postcode, price > 0 |
-| Uniqueness (`uniqueness`) | The same transaction row appears only once. | compound key is unique |
-| Consistency (`consistency`) | Fields agree with each other and with the scope of the feed. | `code_commune` starts with the département code |
-| Timeliness (`timeliness`) | The expected file arrives on time and covers the right period. | one file per day; `date_mutation` within the covered year |
+| Completeness | Required fields are filled and the file has a plausible volume. | `id_mutation` not null |
+| Validity | Each value matches its format, type and allowed domain. | 5-digit postcode, price > 0 |
+| Uniqueness | The same transaction row appears only once. | compound key is unique |
+| Consistency | Fields agree with each other and with the scope of the feed. | `code_commune` starts with the département code |
+| Timeliness | The expected file arrives on time and covers the right period. | one file per day; `date_mutation` within the covered year |
 
 Every dimension must have **at least one rule** in the catalogue (checked by `tests/test_governance.py`).
 
@@ -63,13 +63,11 @@ Alerts are written to the `alerts` table, to `alerts/alerts.log` and to the cons
 | A4 | Noisy warning rule | a `warning` rule hits > 5% of the day's rows | P3 | steward | weekly review | the Steward proposes a rule adjustment (§8) | documented |
 | A5 | Stale quarantine | rows with status `new` for more than 2 days | P3 | steward, custodian | 2 business days | the Steward decides, the Custodian fixes or purges | documented |
 
-"Implemented" = shown in the demo; "documented" = a policy commitment, next technical step.
-
 ## 6. Quarantine and replay
 
 - Row lifecycle: `new` (quarantined) → `fixed` (correction applied) → `replayed` (revalidated and moved to `sales_clean`, with `replayed_at`). A fixed row that still fails stays in quarantine.
 - A correction comes **from the source** (file resent by the partner) or from an **obvious, documented error** (e.g. date format). We never invent a value to make a rule pass.
-- The Steward decides whether the row is wrong or the rule too strict; the Custodian applies the fix and replays (see RACI).
+- The Steward decides whether the row is wrong or the rule too strict; the Custodian applies the fix and replays.
 - Access: `sales_quarantine` holds raw values; only the Custodian and the Steward see row details. The dashboard shows only `file_name`, `line_no`, `rule_ids_failed`, `reason` and counts.
 - Retention (production target): a row not fixed after 30 days is purged and counted in the monthly report.
 
@@ -87,7 +85,7 @@ Alerts are written to the `alerts` table, to `alerts/alerts.log` and to the cons
 1. **Propose**: any role (usually the Steward for meaning, Q&P for code, the partner through the Custodian).
 2. **Open a Pull Request** containing, in the same commit: the catalogue row (`governance/rule_catalogue.csv`), the expectation in `quality/gx_suite.py` with the same `rule_id`, and, if the severity changes, the measured impact over the last 7 days (how many rows change destination).
 3. **Review**: the Steward checks the business meaning, Q&P checks the code; tests must be green.
-4. **Approve**: the Lead approves the PR (`.github/CODEOWNERS`) and fills in `approved_by = lead` and `approved_on`.
+4. **Approve**: the Lead approves the PR and fills in `approved_by = lead` and `approved_on`.
 5. **Trace**: the Git PR + the catalogue row + a row in the log in §11.
 
 Special cases:
