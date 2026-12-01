@@ -1,6 +1,6 @@
 # Data Quality Firewall — Group <n>
 
-**Topic:** 2 · Data Quality Firewall  ·  **Team:** <Lead>, <Steward>, <Custodian>, <Quality & Privacy>
+**Topic:** 2 · Data Quality Firewall  ·  **Team:** T2 40m²
 
 ## The governance problem (in business words)
 
@@ -56,4 +56,3 @@ Our firewall lets good rows in, sends bad rows to quarantine, alerts the right p
 
 ## Limits and next steps
 
-*(to be completed on 2 Dec — see the "Lessons" slide)*
