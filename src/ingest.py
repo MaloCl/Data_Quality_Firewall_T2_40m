@@ -53,7 +53,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:  # allow "python src/ingest.py" from anywhere
     sys.path.insert(0, str(ROOT))
 
-from src.db import DB_PATH, DVF_COLUMNS, get_connection, init_db  # noqa: E402
+from src.db import DB_PATH, CLEAN_COLUMNS, DVF_COLUMNS, get_connection, init_db  # noqa: E402
 
 CATALOGUE_PATH = ROOT / "governance" / "rule_catalogue.csv"
 POLICY_PATH = ROOT / "governance" / "policy.toml"
@@ -230,7 +230,9 @@ def ingest_file(path: str | Path, day: int, db_path: Path | str = DB_PATH,
     out["to_quarantine"] = [i in quarantined for i in out.index]
 
     raw_cols = ", ".join(DVF_COLUMNS)
-    typed_cols = ", ".join(f"TRY_CAST({c} AS {t}) AS {c}" for c, t in DVF_COLUMNS.items())
+    # sales_clean: no address columns (privacy minimisation, see src/db.py)
+    clean_cols = ", ".join(CLEAN_COLUMNS)
+    typed_cols = ", ".join(f"TRY_CAST({c} AS {t}) AS {c}" for c, t in CLEAN_COLUMNS.items())
     summary = {
         "file_name": file_name,
         "day": day,
@@ -249,7 +251,7 @@ def ingest_file(path: str | Path, day: int, db_path: Path | str = DB_PATH,
             for table in ("sales_clean", "sales_quarantine", "ingestion_log"):
                 con.execute(f"DELETE FROM {table} WHERE file_name = ?", [file_name])
             con.execute(f"""
-                INSERT INTO sales_clean ({raw_cols}, file_name, line_no, day, loaded_at)
+                INSERT INTO sales_clean ({clean_cols}, file_name, line_no, day, loaded_at)
                 SELECT {typed_cols}, ?, line_no, ?, current_timestamp
                 FROM incoming WHERE NOT to_quarantine
             """, [file_name, day])
