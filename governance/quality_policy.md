@@ -36,6 +36,7 @@ File-level decision rules:
 - if **more than 10%** of rows violate at least one `blocking` rule, the whole file is rejected: a defect that widespread is systemic (broken export at the partner), and a resend is better than a half-filled table.
 
 Calibration rule: a rule can only be `blocking` if, on the original non-degraded file, it quarantines **less than 1%** of rows. Otherwise it stays `warning` or its parameters are revised. This prevents an over-strict rule from turning healthy days red.
+Calibration is measured on the contract-compliant file: defects the partner contract forbids, such as exact duplicate rows, are excluded from the reference.
 
 ## 4. Daily quality score
 
@@ -99,9 +100,8 @@ Special cases:
 DVF contains no names, but the DGFiP (French tax administration) states that it contains personal data: address, parcel, price and date can indirectly identify a seller or buyer. Article R112 A-3 of the *Livre des procédures fiscales* forbids any reuse that allows such re-identification, and the data must not be indexable by search engines.
 
 Measures:
-- **Minimisation**: only the columns in the data dictionary are loaded; address columns are neither stored nor displayed.
-- **Logs and alerts**: only `rule_id`, row counts, file name, day and line number. Never an address, `id_parcelle`, coordinates or price (`src/alert.py`, checked by tests).
-- **Access**: quarantine details restricted to the Custodian and the Steward (§6).
+- **Minimisation**: `sales_clean`, the table analyses read, does not contain the four address columns (`adresse_numero`, `adresse_suffixe`, `adresse_nom_voie`, `adresse_code_voie`). `sales_quarantine` keeps the full raw row because the Steward needs it to judge and fix the row (and R17 compares all 40 columns); this is why its access is restricted. `id_parcelle` and coordinates stay in `sales_clean` (needed by R15/R16 and price-by-area analyses), so they are treated as identifying: never in logs, alerts or the dashboard.
+- **Access**: quarantine details restricted to the Custodian and the Steward.
 - **No publication**: the dashboard runs locally (`localhost`); nothing is exposed or indexable.
 - **Git**: the full département file is never committed; only a minimised sample is in `data/sample/`. No real personal data is added.
 
@@ -114,4 +114,4 @@ The Lead reviews this policy weekly using the 7-day score trend, the most-trigge
 | Date | Item | Change | Proposed by | Approved by | PR |
 |---|---|---|---|---|---|
 | 2026-12-01 | Policy | v1.0: dimensions, severities, thresholds, alert matrix | lead | lead | |
-| | Catalogue | v1 of the rule catalogue (R01 to R__) | steward | lead | |
+| | Catalogue | v1 of the rule catalogue (R01 to R20) | steward | lead | |
