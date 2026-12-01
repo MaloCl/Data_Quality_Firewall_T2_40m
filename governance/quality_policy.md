@@ -101,9 +101,10 @@ DVF contains no names, but the DGFiP (French tax administration) states that it 
 
 Measures:
 - **Minimisation**: `sales_clean`, the table analyses read, does not contain the four address columns (`adresse_numero`, `adresse_suffixe`, `adresse_nom_voie`, `adresse_code_voie`). `sales_quarantine` keeps the full raw row because the Steward needs it to judge and fix the row (and R17 compares all 40 columns); this is why its access is restricted. `id_parcelle` and coordinates stay in `sales_clean` (needed by R15/R16 and price-by-area analyses), so they are treated as identifying: never in logs, alerts or the dashboard.
+- **Logs and alerts**: only `rule_id`, row counts, file name, day and line number. Never an address, `id_parcelle`, coordinates or price (`src/alert.py`, checked by tests).
 - **Access**: quarantine details restricted to the Custodian and the Steward.
 - **No publication**: the dashboard runs locally (`localhost`); nothing is exposed or indexable.
-- **Git**: the full département file is never committed; only a minimised sample is in `data/sample/`. No real personal data is added.
+- **Git**: the full département file is never committed, only a reduced sample (3,550 rows of public DVF open data) is in data/sample/. No real personal data is added.
 
 ## 10. Policy review
 
