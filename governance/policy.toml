@@ -1,0 +1,90 @@
+# Paramètres de la politique qualité, lus par le code (tomllib, Python 3.12).
+# Owner : Owner & Lead. Toute modification passe par une PR approuvée par le Lead
+# (quality_policy.md §8). En cas d'écart, quality_policy.md fait foi.
+#
+# Lecture :
+#   import tomllib
+#   policy = tomllib.load(open("governance/policy.toml", "rb"))
+#   policy["score"]["green_min"]  -> 98.0
+
+version = "1.0"
+approved_by = "lead"
+approved_on = 2026-12-01
+
+dimensions = ["completude", "validite", "unicite", "coherence", "fraicheur"]
+severities = ["file", "blocking", "warning"]
+
+[score]                      # quality_policy.md §4, en pourcentage
+green_min = 98.0             # vert  : score >= 98
+orange_min = 95.0            # orange: 95 <= score < 98 ; rouge : score < 95
+
+[file_rejection]             # quality_policy.md §3
+max_quarantined_pct = 10.0   # > 10 % de lignes en quarantaine => fichier entier rejeté
+
+[calibration]                # quality_policy.md §3
+max_blocking_reject_pct_on_clean_data = 1.0
+
+# Rôles : codes utilisés dans owner, approved_by et recipient_role.
+# Le nom de la personne n'apparaît qu'ici, jamais dans les alertes.
+[roles.lead]
+label = "Owner & Lead"
+person = "<prénom nom>"
+
+[roles.steward]
+label = "Steward"
+person = "<prénom nom>"
+
+[roles.custodian]
+label = "Custodian"
+person = "<prénom nom>"
+
+[roles.quality_privacy]
+label = "Quality & Privacy"
+person = "<prénom nom>"
+
+[roles.partner]
+label = "Partenaire DVF (fournisseur du fichier, externe, simulé)"
+person = "contact partenaire"
+
+# Matrice d'alerte : quality_policy.md §5
+[[alerts]]
+id = "A1"
+event = "file_rejected"
+level = "P1"
+recipients = ["custodian", "lead", "partner"]
+response = "1 h ouvrée ; fichier corrigé avant le dépôt suivant"
+implemented = true
+
+[[alerts]]
+id = "A2"
+event = "score_red"
+level = "P2"
+recipients = ["steward", "lead"]
+response = "le jour même"
+implemented = true
+
+[[alerts]]
+id = "A3"
+event = "file_missing"
+level = "P1"
+recipients = ["custodian", "partner"]
+response = "1 h ouvrée"
+implemented = false
+
+[[alerts]]
+id = "A4"
+event = "warning_rule_noisy"
+level = "P3"
+recipients = ["steward"]
+threshold_pct = 5.0
+response = "revue hebdomadaire"
+implemented = false
+
+[[alerts]]
+id = "A5"
+event = "quarantine_stale"
+level = "P3"
+recipients = ["steward", "custodian"]
+max_age_days = 2
+response = "2 jours ouvrés"
+implemented = false
