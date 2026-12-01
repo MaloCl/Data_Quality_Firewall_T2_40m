@@ -1,8 +1,8 @@
-# Paramètres de la politique qualité, lus par le code (tomllib, Python 3.12).
-# Owner : Owner & Lead. Toute modification passe par une PR approuvée par le Lead
-# (quality_policy.md §8). En cas d'écart, quality_policy.md fait foi.
+# Quality policy parameters, read by the code (tomllib, Python 3.12).
+# Owner: Owner & Lead. Any change goes through a PR approved by the Lead
+# (quality_policy.md §8). If they disagree, quality_policy.md prevails.
 #
-# Lecture :
+# Usage:
 #   import tomllib
 #   policy = tomllib.load(open("governance/policy.toml", "rb"))
 #   policy["score"]["green_min"]  -> 98.0
@@ -11,48 +11,48 @@ version = "1.0"
 approved_by = "lead"
 approved_on = 2026-12-01
 
-dimensions = ["completude", "validite", "unicite", "coherence", "fraicheur"]
+dimensions = ["completeness", "validity", "uniqueness", "consistency", "timeliness"]
 severities = ["file", "blocking", "warning"]
 
-[score]                      # quality_policy.md §4, en pourcentage
-green_min = 98.0             # vert  : score >= 98
-orange_min = 95.0            # orange: 95 <= score < 98 ; rouge : score < 95
+[score]                      # quality_policy.md §4, in percent
+green_min = 98.0             # green : score >= 98
+orange_min = 95.0            # orange: 95 <= score < 98 ; red: score < 95
 
 [file_rejection]             # quality_policy.md §3
-max_quarantined_pct = 10.0   # > 10 % de lignes en quarantaine => fichier entier rejeté
+max_quarantined_pct = 10.0   # > 10% of rows quarantined => whole file rejected
 
 [calibration]                # quality_policy.md §3
 max_blocking_reject_pct_on_clean_data = 1.0
 
-# Rôles : codes utilisés dans owner, approved_by et recipient_role.
-# Le nom de la personne n'apparaît qu'ici, jamais dans les alertes.
+# Roles: codes used in owner, approved_by and recipient_role.
+# The person's name only appears here, never in alerts.
 [roles.lead]
 label = "Owner & Lead"
-person = "<prénom nom>"
+person = "<first last>"
 
 [roles.steward]
 label = "Steward"
-person = "<prénom nom>"
+person = "<first last>"
 
 [roles.custodian]
 label = "Custodian"
-person = "<prénom nom>"
+person = "<first last>"
 
 [roles.quality_privacy]
 label = "Quality & Privacy"
-person = "<prénom nom>"
+person = "<first last>"
 
 [roles.partner]
-label = "Partenaire DVF (fournisseur du fichier, externe, simulé)"
-person = "contact partenaire"
+label = "DVF partner (file provider, external, simulated)"
+person = "partner contact"
 
-# Matrice d'alerte : quality_policy.md §5
+# Alert matrix: quality_policy.md §5
 [[alerts]]
 id = "A1"
 event = "file_rejected"
 level = "P1"
 recipients = ["custodian", "lead", "partner"]
-response = "1 h ouvrée ; fichier corrigé avant le dépôt suivant"
+response = "1 business hour; fixed file before the next drop"
 implemented = true
 
 [[alerts]]
@@ -60,7 +60,7 @@ id = "A2"
 event = "score_red"
 level = "P2"
 recipients = ["steward", "lead"]
-response = "le jour même"
+response = "same day"
 implemented = true
 
 [[alerts]]
@@ -68,7 +68,7 @@ id = "A3"
 event = "file_missing"
 level = "P1"
 recipients = ["custodian", "partner"]
-response = "1 h ouvrée"
+response = "1 business hour"
 implemented = false
 
 [[alerts]]
@@ -77,7 +77,7 @@ event = "warning_rule_noisy"
 level = "P3"
 recipients = ["steward"]
 threshold_pct = 5.0
-response = "revue hebdomadaire"
+response = "weekly review"
 implemented = false
 
 [[alerts]]
@@ -86,5 +86,5 @@ event = "quarantine_stale"
 level = "P3"
 recipients = ["steward", "custodian"]
 max_age_days = 2
-response = "2 jours ouvrés"
+response = "2 business days"
 implemented = false
