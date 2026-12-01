@@ -1,17 +1,17 @@
-# CONTRIBUTIONS — Groupe <n°> · Topic 2 · Data Quality Firewall
+# CONTRIBUTIONS — Group <n> · Topic 2 · Data Quality Firewall
 
-| Membre | Rôle | Livrable principal (fichier/dossier) | Autre aide | Commits (approx.) |
+| Member | Role | Main deliverable (file/folder) | Other help | Commits (approx.) |
 |---|---|---|---|---|
-| <nom> | Owner & Lead | `governance/quality_policy.md`, `governance/policy.toml`, `governance/RACI.md`, `governance/decisions.md`, `tests/test_governance.py`, `README.md`, `docs/slides.pdf` | animation de la réunion de conventions, revue des PR `governance/`, test du clone propre | |
-| <nom> | Steward | `governance/rule_catalogue.csv`, `docs/data_dictionary.md`, `docs/glossary.md`, `docs/data_source.md`, `scripts/make_days.py`, `data/broken_live.csv` | | |
-| <nom> | Custodian | `requirements.txt`, `src/db.py`, `src/ingest.py`, `src/replay.py`, `scripts/run_7_days.py`, `scripts/demo.sh`, `data/sample/` | | |
-| <nom> | Quality & Privacy | `quality/gx_suite.py`, `src/quality_score.py`, `src/alert.py`, `app/dashboard.py`, `tests/` | | |
+| <name> | Owner & Lead | `governance/quality_policy.md`, `governance/policy.toml`, `governance/RACI.md`, `governance/decisions.md`, `tests/test_governance.py`, `README.md`, `docs/slides.pdf` | ran the conventions meeting, reviewed `governance/` PRs, fresh-clone test | |
+| <name> | Steward | `governance/rule_catalogue.csv`, `docs/data_dictionary.md`, `docs/glossary.md`, `docs/data_source.md`, `scripts/make_days.py`, `data/broken_live.csv` | | |
+| <name> | Custodian | `requirements.txt`, `src/db.py`, `src/ingest.py`, `src/replay.py`, `scripts/run_7_days.py`, `scripts/demo.sh`, `data/sample/` | | |
+| <name> | Quality & Privacy | `quality/gx_suite.py`, `src/quality_score.py`, `src/alert.py`, `app/dashboard.py`, `tests/` | | |
 
-*À vérifier avant le rendu : la colonne « Commits » correspond à `git shortlog -sn`.*
+*Check before submitting: the "Commits" column matches `git shortlog -sn`.*
 
-## Journal
-| Date | Qui | Ce qui a été fait | Suite |
+## Week log
+| Date | Who | What was done | Next |
 |---|---|---|---|
-| 24 nov. | | Repo créé, rôles fixés (Checkpoint 0) | |
-| 1 déc. | | Checkpoint 1 : périmètre + architecture. Réunion de conventions, squelette du repo, politique qualité v1, RACI | Catalogue de règles, ingestion, suite GX |
-| 2 déc. | | Final | |
+| 24 Nov | | Repo created, roles fixed (Checkpoint 0) | |
+| 1 Dec | | Checkpoint 1: scope + architecture. Conventions meeting, repo skeleton, quality policy v1, RACI | Rule catalogue, ingestion, GX suite |
+| 2 Dec | | Final | |

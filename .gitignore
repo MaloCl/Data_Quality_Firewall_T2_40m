@@ -1,17 +1,17 @@
-# Environnement Python
+# Python environment
 .venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 
-# Base et sorties générées (recréées par scripts/demo.sh)
+# Generated database and outputs (rebuilt by scripts/demo.sh)
 data/firewall.duckdb
 data/firewall.duckdb.wal
 data/landing/*.csv
 alerts/*.log
 
-# Fichier DVF complet du département : jamais dans Git (taille + vie privée)
+# Full département DVF file: never in Git (size + privacy)
 data/raw/
 
-# Great Expectations : contexte local éventuel
+# Great Expectations local context, if any
 gx/uncommitted/

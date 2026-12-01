@@ -1,119 +1,119 @@
-# Politique qualité — Pare-feu DVF
+# Quality Policy — DVF Firewall
 
-| Version | Owner | Approuvée par | Date | Prochaine revue |
+| Version | Owner | Approved by | Date | Next review |
 |---|---|---|---|---|
-| 1.0 | Owner & Lead | Owner & Lead | 2026-12-01 | 2026-12-02 (après calibrage sur le vrai fichier) |
+| 1.0 | Owner & Lead | Owner & Lead | 2026-12-01 | 2026-12-02 (after calibration on the real file) |
 
-Les valeurs chiffrées de cette politique (seuils, destinataires) sont aussi dans `governance/policy.toml`, que le code lit. En cas d'écart, ce document fait foi et le fichier est corrigé par PR.
+The figures in this policy (thresholds, recipients) are also in `governance/policy.toml`, which the code reads. If they disagree, this document prevails and the file is fixed through a PR.
 
-## 1. Objet et périmètre
+## 1. Purpose and scope
 
-Chaque nuit, un partenaire dépose un fichier CSV des mutations immobilières (format geo-dvf, un département, voir `docs/data_source.md`). Le pare-feu décide, ligne par ligne, ce qui entre dans `sales_clean`, la table que consomment les analyses de prix.
-Cette politique fixe : ce que l'on mesure (§2), ce qui bloque (§3), comment on note la journée (§4), qui est prévenu (§5), comment on traite la quarantaine (§6), qui possède les règles (§7), comment on les change (§8) et comment on protège les personnes (§9).
+Every night a partner drops a CSV of property transactions (geo-dvf format, one département, see `docs/data_source.md`). Row by row, the firewall decides what enters `sales_clean`, the table used by price analyses.
+This policy sets: what we measure (§2), what blocks (§3), how a day is scored (§4), who is alerted (§5), how quarantine is handled (§6), who owns the rules (§7), how rules change (§8) and how people are protected (§9).
 
-## 2. Dimensions de qualité
+## 2. Quality dimensions
 
-| Dimension (code) | Définition | Exemple de règle |
+| Dimension (code) | Definition | Example rule |
 |---|---|---|
-| Complétude (`completude`) | Les champs indispensables sont renseignés et le fichier a un volume plausible. | `id_mutation` non vide |
-| Validité (`validite`) | Chaque valeur respecte son format, son type et son domaine autorisé. | code postal à 5 chiffres, prix > 0 |
-| Unicité (`unicite`) | Une même ligne de mutation n'apparaît qu'une fois. | clé composée unique |
-| Cohérence (`coherence`) | Les champs sont compatibles entre eux et avec le périmètre du flux. | `code_commune` commence par le code du département |
-| Fraîcheur (`fraicheur`) | Le fichier attendu arrive à temps et décrit la bonne période. | un fichier par jour ; `date_mutation` dans l'année couverte |
+| Completeness (`completeness`) | Required fields are filled and the file has a plausible volume. | `id_mutation` not null |
+| Validity (`validity`) | Each value matches its format, type and allowed domain. | 5-digit postcode, price > 0 |
+| Uniqueness (`uniqueness`) | The same transaction row appears only once. | compound key is unique |
+| Consistency (`consistency`) | Fields agree with each other and with the scope of the feed. | `code_commune` starts with the département code |
+| Timeliness (`timeliness`) | The expected file arrives on time and covers the right period. | one file per day; `date_mutation` within the covered year |
 
-Chaque dimension doit avoir **au moins une règle** dans le catalogue (vérifié par `tests/test_governance.py`).
+Every dimension must have **at least one rule** in the catalogue (checked by `tests/test_governance.py`).
 
-## 3. Sévérités et décision
+## 3. Severities and decision
 
-| Sévérité | Effet | Exemple |
+| Severity | Effect | Example |
 |---|---|---|
-| `file` | Le **fichier entier** part en quarantaine (`file_status = rejected`), aucune ligne n'entre. | colonne manquante ou en trop, mauvais séparateur, fichier vide |
-| `blocking` | La **ligne** part en quarantaine, les autres lignes entrent. | prix négatif, date dans le futur |
-| `warning` | La ligne **entre** dans `sales_clean` mais l'échec est compté dans le score de sa dimension. | surface bâtie hors bornes |
+| `file` | The **whole file** goes to quarantine (`file_status = rejected`); no row enters. | missing or extra column, wrong separator, empty file |
+| `blocking` | The **row** goes to quarantine; the other rows enter. | negative price, date in the future |
+| `warning` | The row **enters** `sales_clean`, but the failure counts in its dimension score. | built surface out of bounds |
 
-Règles de décision au niveau fichier :
-- toute règle de sévérité `file` en échec rejette le fichier ;
-- si **plus de 10 %** des lignes violent au moins une règle `blocking`, le fichier entier est rejeté : un défaut aussi massif est systémique (export cassé chez le partenaire), il vaut mieux un renvoi qu'une table à moitié remplie.
+File-level decision rules:
+- any `file` rule that fails rejects the file;
+- if **more than 10%** of rows violate at least one `blocking` rule, the whole file is rejected: a defect that widespread is systemic (broken export at the partner), and a resend is better than a half-filled table.
 
-Règle de calibrage : une règle ne peut être `blocking` que si, sur le fichier d'origine non dégradé, elle met en quarantaine **moins de 1 %** des lignes. Sinon elle reste `warning` ou ses paramètres sont revus. Cela évite qu'une règle trop stricte rende rouges des journées saines.
+Calibration rule: a rule can only be `blocking` if, on the original non-degraded file, it quarantines **less than 1%** of rows. Otherwise it stays `warning` or its parameters are revised. This prevents an over-strict rule from turning healthy days red.
 
-## 4. Score qualité quotidien
+## 4. Daily quality score
 
-- **Score global du jour** = lignes acceptées dans `sales_clean` / lignes reçues × 100. Un fichier rejeté vaut 0 %.
-- **Score par dimension** = % des lignes reçues qui passent toutes les règles (`blocking` et `warning`) de cette dimension. Un échec `file` met la dimension concernée à 0 %.
-- Couleur (appliquée au score global et à chaque dimension) :
+- **Global daily score** = rows accepted into `sales_clean` / rows received × 100. A rejected file scores 0%.
+- **Score per dimension** = % of received rows that pass all rules (`blocking` and `warning`) of that dimension. A `file` failure sets the related dimension to 0%.
+- Colour (applied to the global score and to each dimension):
 
-| Couleur | Seuil | Ce qui se passe |
+| Colour | Threshold | What happens |
 |---|---|---|
-| Vert | ≥ 98 % | rien, visible au dashboard |
-| Orange | 95 % à < 98 % | visible au dashboard, le Steward regarde à la revue quotidienne |
-| Rouge | < 95 % | alerte A2 (§5) |
+| Green | ≥ 98% | nothing, visible on the dashboard |
+| Orange | 95% to < 98% | visible on the dashboard; the Steward looks at it in the daily review |
+| Red | < 95% | alert A2 (§5) |
 
-Les seuils sont provisoires (v1) et seront confirmés le 2 déc. sur le vrai fichier ; tout changement suit §8.
+Thresholds are provisional (v1) and will be confirmed on 2 Dec on the real file; any change follows §8.
 
-## 5. Matrice d'alerte
+## 5. Alert matrix
 
-Les alertes sont écrites dans la table `alerts`, dans `alerts/alerts.log` et dans la console. En production, le même message partirait sur le canal d'astreinte de l'équipe (e-mail ou messagerie) ; le destinataire est toujours un **rôle**, jamais une adresse.
+Alerts are written to the `alerts` table, to `alerts/alerts.log` and to the console. In production the same message would go to the team's on-call channel (email or chat); the recipient is always a **role**, never an address.
 
-| ID | Événement | Condition | Niveau | Destinataires | Délai de prise en charge | Qui corrige | Statut |
+| ID | Event | Condition | Level | Recipients | Response time | Who fixes | Status |
 |---|---|---|---|---|---|---|---|
-| A1 | Fichier rejeté | règle `file` en échec ou > 10 % de lignes en quarantaine | P1 | custodian, lead, partner | 1 h ouvrée ; fichier corrigé avant le dépôt suivant | le partenaire renvoie, le Custodian rejoue | implémentée |
-| A2 | Score rouge | score global < 95 % | P2 | steward, lead | le jour même | le Steward analyse les règles en échec, le Custodian applique les corrections | implémentée |
-| A3 | Fichier absent | aucun fichier pour le jour attendu | P1 | custodian, partner | 1 h ouvrée | le partenaire dépose le fichier | documentée |
-| A4 | Règle `warning` bruyante | une règle `warning` touche > 5 % des lignes du jour | P3 | steward | revue hebdomadaire | le Steward propose d'ajuster la règle (§8) | documentée |
-| A5 | Quarantaine en souffrance | lignes au statut `new` depuis plus de 2 jours | P3 | steward, custodian | 2 jours ouvrés | le Steward décide, le Custodian corrige ou purge | documentée |
+| A1 | File rejected | a `file` rule fails or > 10% of rows quarantined | P1 | custodian, lead, partner | 1 business hour; fixed file before the next drop | the partner resends, the Custodian replays | implemented |
+| A2 | Red score | global score < 95% | P2 | steward, lead | same day | the Steward analyses the failing rules, the Custodian applies fixes | implemented |
+| A3 | Missing file | no file for the expected day | P1 | custodian, partner | 1 business hour | the partner drops the file | documented |
+| A4 | Noisy warning rule | a `warning` rule hits > 5% of the day's rows | P3 | steward | weekly review | the Steward proposes a rule adjustment (§8) | documented |
+| A5 | Stale quarantine | rows with status `new` for more than 2 days | P3 | steward, custodian | 2 business days | the Steward decides, the Custodian fixes or purges | documented |
 
-« Implémentée » = démontrée dans la démo ; « documentée » = engagement de la politique, prochaine étape technique.
+"Implemented" = shown in the demo; "documented" = a policy commitment, next technical step.
 
-## 6. Quarantaine et rejeu
+## 6. Quarantine and replay
 
-- Cycle de vie d'une ligne : `new` (mise en quarantaine) → `fixed` (correction appliquée) → `replayed` (revalidée et déplacée dans `sales_clean`, avec `replayed_at`). Une ligne corrigée qui échoue encore reste en quarantaine.
-- Une correction vient **de la source** (fichier renvoyé par le partenaire) ou d'une **erreur évidente et documentée** (ex. format de date). On n'invente jamais une valeur pour faire passer une règle.
-- Le Steward décide si la ligne est fausse ou si la règle est trop stricte ; le Custodian applique la correction et rejoue (voir RACI).
-- Accès : `sales_quarantine` contient les valeurs brutes ; seuls le Custodian et le Steward y accèdent en détail. Le dashboard n'affiche que `file_name`, `line_no`, `rule_ids_failed`, `reason` et des comptes.
-- Conservation (cible production) : une ligne non corrigée après 30 jours est purgée et comptée dans le rapport mensuel.
+- Row lifecycle: `new` (quarantined) → `fixed` (correction applied) → `replayed` (revalidated and moved to `sales_clean`, with `replayed_at`). A fixed row that still fails stays in quarantine.
+- A correction comes **from the source** (file resent by the partner) or from an **obvious, documented error** (e.g. date format). We never invent a value to make a rule pass.
+- The Steward decides whether the row is wrong or the rule too strict; the Custodian applies the fix and replays (see RACI).
+- Access: `sales_quarantine` holds raw values; only the Custodian and the Steward see row details. The dashboard shows only `file_name`, `line_no`, `rule_ids_failed`, `reason` and counts.
+- Retention (production target): a row not fixed after 30 days is purged and counted in the monthly report.
 
-## 7. Ownership des règles
+## 7. Rule ownership
 
-- Chaque règle du catalogue a un `owner`, un `approved_by` et un `approved_on` non vides. L'owner est un **rôle** (`lead`, `steward`, `custodian`, `quality_privacy`, `partner`) ; la personne qui tient le rôle est indiquée dans `policy.toml`. Ainsi l'ownership survit à un changement d'équipe.
-- L'owner répond à deux questions : « que veut dire cette règle ? » et « que fait-on d'une ligne qui la viole ? ».
-- Répartition par défaut : règles de structure du fichier, de volume et de fraîcheur → `custodian` (contrat technique avec le partenaire) ; règles de sens métier (complétude, validité, cohérence, unicité) → `steward`.
-- Toutes les règles sont approuvées par le Lead (`approved_by = lead`).
+- Every rule in the catalogue has a non-empty `owner`, `approved_by` and `approved_on`. The owner is a **role** (`lead`, `steward`, `custodian`, `quality_privacy`, `partner`); the person holding the role is listed in `policy.toml`. Ownership therefore survives a team change.
+- The owner answers two questions: "what does this rule mean?" and "what do we do with a row that breaks it?".
+- Default split: file structure, volume and timeliness rules → `custodian` (technical contract with the partner); business-meaning rules (completeness, validity, consistency, uniqueness) → `steward`.
+- All rules are approved by the Lead (`approved_by = lead`).
 
-## 8. Changer une règle ou un seuil
+## 8. Changing a rule or a threshold
 
-**Qui approuve un changement de règle ? Le Lead, et seulement lui.**
+**Who approves a rule change? The Lead, and only the Lead.**
 
-1. **Proposer** : n'importe quel rôle (en général le Steward pour le sens, le Q&P pour le code, le partenaire via le Custodian).
-2. **Préparer une Pull Request** qui contient, dans le même commit : la ligne du catalogue (`governance/rule_catalogue.csv`), l'expectation dans `quality/gx_suite.py` avec le même `rule_id`, et, si la sévérité change, l'impact mesuré sur les 7 derniers jours (combien de lignes changent de destination).
-3. **Relire** : le Steward valide le sens métier, le Q&P le code ; les tests doivent être verts.
-4. **Approuver** : le Lead approuve la PR (fichier `.github/CODEOWNERS`) et renseigne `approved_by = lead` et `approved_on`.
-5. **Tracer** : la PR Git + la ligne du catalogue + une ligne dans le journal §11.
+1. **Propose**: any role (usually the Steward for meaning, Q&P for code, the partner through the Custodian).
+2. **Open a Pull Request** containing, in the same commit: the catalogue row (`governance/rule_catalogue.csv`), the expectation in `quality/gx_suite.py` with the same `rule_id`, and, if the severity changes, the measured impact over the last 7 days (how many rows change destination).
+3. **Review**: the Steward checks the business meaning, Q&P checks the code; tests must be green.
+4. **Approve**: the Lead approves the PR (`.github/CODEOWNERS`) and fills in `approved_by = lead` and `approved_on`.
+5. **Trace**: the Git PR + the catalogue row + a row in the log in §11.
 
-Cas particuliers :
-- **Retrait** : la ligne est déplacée dans `governance/rule_catalogue_retired.csv` (mêmes colonnes). Un `rule_id` n'est jamais réutilisé.
-- **Changement de seuil** : PR sur `governance/policy.toml` et §4 de ce document, Steward et Q&P consultés, Lead approuve.
-- **Nouveau schéma du partenaire** (colonne en plus, en moins ou renommée) : la règle de schéma rejette le fichier (A1). Le nouveau schéma n'est accepté qu'après une PR approuvée qui met à jour le catalogue, le dictionnaire de données et la liste des colonnes attendues.
-- **Urgence** : pendant un incident, le Custodian peut passer une règle `blocking` en `warning` pour 24 h maximum, en prévenant le Lead. Le changement est régularisé par une PR sous 24 h ou annulé.
+Special cases:
+- **Retirement**: the row is moved to `governance/rule_catalogue_retired.csv` (same columns). A `rule_id` is never reused.
+- **Threshold change**: PR on `governance/policy.toml` and §4 of this document; Steward and Q&P consulted; Lead approves.
+- **New partner schema** (column added, removed or renamed): the schema rule rejects the file (A1). The new schema is only accepted after an approved PR that updates the catalogue, the data dictionary and the list of expected columns.
+- **Emergency**: during an incident, the Custodian may downgrade a `blocking` rule to `warning` for at most 24 hours, notifying the Lead. The change is regularised by a PR within 24 hours or reverted.
 
-## 9. Vie privée
+## 9. Privacy
 
-DVF ne contient pas de noms, mais la DGFiP le considère comme contenant des données personnelles : adresse, parcelle, prix et date permettent de retrouver indirectement un vendeur ou un acheteur. L'article R112 A-3 du Livre des procédures fiscales interdit toute réutilisation permettant cette ré-identification, et les données ne doivent pas être indexables par les moteurs de recherche.
+DVF contains no names, but the DGFiP (French tax administration) states that it contains personal data: address, parcel, price and date can indirectly identify a seller or buyer. Article R112 A-3 of the *Livre des procédures fiscales* forbids any reuse that allows such re-identification, and the data must not be indexable by search engines.
 
-Mesures appliquées :
-- **Minimisation** : seules les colonnes du dictionnaire de données sont chargées ; les colonnes d'adresse ne sont ni stockées ni affichées.
-- **Logs et alertes** : uniquement `rule_id`, nombre de lignes, nom de fichier, jour et numéro de ligne. Jamais d'adresse, d'`id_parcelle`, de coordonnées ni de prix (`src/alert.py`, contrôlé par les tests).
-- **Accès** : détail de la quarantaine réservé au Custodian et au Steward (§6).
-- **Pas de publication** : le dashboard tourne en local (`localhost`), rien n'est exposé ni indexable.
-- **Git** : le fichier complet du département n'est jamais commité ; seul un échantillon minimisé est dans `data/sample/`. Aucune donnée personnelle réelle n'est ajoutée.
+Measures:
+- **Minimisation**: only the columns in the data dictionary are loaded; address columns are neither stored nor displayed.
+- **Logs and alerts**: only `rule_id`, row counts, file name, day and line number. Never an address, `id_parcelle`, coordinates or price (`src/alert.py`, checked by tests).
+- **Access**: quarantine details restricted to the Custodian and the Steward (§6).
+- **No publication**: the dashboard runs locally (`localhost`); nothing is exposed or indexable.
+- **Git**: the full département file is never committed; only a minimised sample is in `data/sample/`. No real personal data is added.
 
-## 10. Revue de la politique
+## 10. Policy review
 
-Le Lead revoit cette politique chaque semaine avec la tendance du score sur 7 jours, les règles les plus déclenchées et les alertes A4/A5, et chaque fois qu'un seuil ou une règle change.
+The Lead reviews this policy weekly using the 7-day score trend, the most-triggered rules and alerts A4/A5, and whenever a threshold or rule changes.
 
-## 11. Journal des changements de règles et de seuils
+## 11. Rule and threshold change log
 
-| Date | Objet | Changement | Proposé par | Approuvé par | PR |
+| Date | Item | Change | Proposed by | Approved by | PR |
 |---|---|---|---|---|---|
-| 2026-12-01 | Politique | v1.0 : dimensions, sévérités, seuils, matrice d'alerte | lead | lead | |
-| | Catalogue | v1 du catalogue de règles (R01 à R__) | steward | lead | |
+| 2026-12-01 | Policy | v1.0: dimensions, severities, thresholds, alert matrix | lead | lead | |
+| | Catalogue | v1 of the rule catalogue (R01 to R__) | steward | lead | |
