@@ -42,7 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.db import DB_PATH, DVF_COLUMNS, get_connection, init_db  # noqa: E402
+from src.db import DB_PATH, CLEAN_COLUMNS, DVF_COLUMNS, get_connection, init_db  # noqa: E402
 from src.ingest import (  # noqa: E402
     CATALOGUE_PATH, _load_hooks, load_severities, normalise_validation)
 
@@ -193,9 +193,10 @@ def replay(db_path=DB_PATH, file_name: str | None = None) -> dict:
                                           or row["rule_ids_failed"],
                        "reason": "replay failed: " + "; ".join(parts)})
 
-    raw_cols = ", ".join(DVF_COLUMNS)
-    typed_cols = ", ".join(f"TRY_CAST({c} AS {t})" for c, t in DVF_COLUMNS.items())
-    ok = fixed.loc[passed, [*DVF_COLUMNS, "file_name", "line_no", "day"]]
+    # sales_clean: no address columns (privacy minimisation, see src/db.py)
+    clean_cols = ", ".join(CLEAN_COLUMNS)
+    typed_cols = ", ".join(f"TRY_CAST({c} AS {t})" for c, t in CLEAN_COLUMNS.items())
+    ok = fixed.loc[passed, [*CLEAN_COLUMNS, "file_name", "line_no", "day"]]
     ko = pd.DataFrame(failed, columns=["file_name", "line_no", "rule_ids_failed", "reason"])
 
     with get_connection(db_path) as con:
@@ -205,7 +206,7 @@ def replay(db_path=DB_PATH, file_name: str | None = None) -> dict:
         try:
             # Keeps the original file_name, line_no and day: full traceability.
             con.execute(f"""
-                INSERT OR REPLACE INTO sales_clean ({raw_cols}, file_name, line_no, day, loaded_at)
+                INSERT OR REPLACE INTO sales_clean ({clean_cols}, file_name, line_no, day, loaded_at)
                 SELECT {typed_cols}, file_name, line_no, day, current_timestamp FROM ok_rows
             """)
             con.execute("""

@@ -5,7 +5,7 @@ Owner: Custodian.
 Creates data/firewall.duckdb with the 5 tables frozen in the shared
 conventions (README.md, "Shared conventions"):
 
-    sales_clean       valid DVF rows, typed columns            (Custodian)
+    sales_clean       valid DVF rows, typed, no address        (Custodian)
     sales_quarantine  rejected DVF rows, raw text              (Custodian)
     ingestion_log     one row per ingested file                (Custodian)
     quality_scores    daily score per dimension                (Q&P)
@@ -73,13 +73,23 @@ DVF_COLUMNS: dict[str, str] = {
     "latitude": "DOUBLE",
 }
 
+# Privacy minimisation (quality_policy.md §9, data_dictionary.md): the address
+# columns are required in the file (R01) and kept raw in sales_quarantine (needed
+# to fix a row and for R17), but never stored in sales_clean.
+ADDRESS_COLUMNS = ("adresse_numero", "adresse_suffixe", "adresse_nom_voie", "adresse_code_voie")
+CLEAN_COLUMNS: dict[str, str] = {
+    c: t for c, t in DVF_COLUMNS.items() if c not in ADDRESS_COLUMNS
+}
+
 TABLES = ["sales_clean", "sales_quarantine", "ingestion_log", "quality_scores", "alerts"]
 
 
 def _dvf_columns_sql(typed: bool) -> str:
-    """DVF columns for a CREATE TABLE: typed, or all VARCHAR (raw text)."""
+    """DVF columns for a CREATE TABLE: typed without the address (sales_clean),
+    or all 40 as VARCHAR (raw text, sales_quarantine)."""
+    columns = CLEAN_COLUMNS if typed else DVF_COLUMNS
     return ",\n    ".join(
-        f"{name} {dtype if typed else 'VARCHAR'}" for name, dtype in DVF_COLUMNS.items()
+        f"{name} {dtype if typed else 'VARCHAR'}" for name, dtype in columns.items()
     )
 
 
