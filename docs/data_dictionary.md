@@ -4,7 +4,7 @@ Owner: Steward · v1.0 · 2026-12-01 · approved by: lead
 
 One row of the file = one **disposition** of a **mutation** (sale) on one parcel, with at most one premises (`local`). A sale with several parcels or premises spans several rows sharing the same `id_mutation`.
 
-**Storage rule (agreed with the Custodian):** every code (`code_postal`, `code_commune`, `code_departement`, `id_parcelle`, `numero_disposition`, `code_type_local`…) is stored as **text**, never as a number, to keep leading zeros (`01000`) and Corsican codes (`2A004`). Types below are the types in `sales_clean` (`src/db.py`); `sales_quarantine` keeps everything as raw text.
+**Storage rule (agreed with the Custodian):** every code (`code_postal`, `code_commune`, `code_departement`, `id_parcelle`, `numero_disposition`, `code_type_local`…) is stored as **text**, never as a number, to keep leading zeros (`01000`) and Corsican codes (`2A004`). Types below are the types in `sales_clean` (`src/db.py`); `sales_quarantine` keeps all 40 columns as raw text.
 
 ## Columns used by the firewall
 
@@ -32,7 +32,7 @@ One row of the file = one **disposition** of a **mutation** (sale) on one parcel
 
 The file must still contain them, with these exact names (R01 rejects a missing, extra or renamed column):
 
-- **Address** — `adresse_numero`, `adresse_suffixe`, `adresse_nom_voie`, `adresse_code_voie`: **personal (indirect)**. Never in logs, alerts or the dashboard (`quality_policy.md` §9).
+- **Address** — `adresse_numero`, `adresse_suffixe`, `adresse_nom_voie`, `adresse_code_voie`: **personal (indirect)**. Minimisation (`quality_policy.md` §9, Lead decision of 1 Dec): **not stored in `sales_clean`**; kept as raw text only in `sales_quarantine`, where they are needed to fix a row and to check R17 on the full row (access: Custodian and Steward). Never in logs, alerts or the dashboard.
 - **History** — `ancien_code_commune`, `ancien_nom_commune`, `ancien_id_parcelle`: filled only when a commune merged.
 - **Co-ownership lots** — `numero_volume`, `lot1_numero` … `lot5_numero`, `lot1_surface_carrez` … `lot5_surface_carrez` (m², Carrez law), `nombre_lots` (INTEGER).
 - **Land use** — `code_nature_culture`, `nature_culture`, `code_nature_culture_speciale`, `nature_culture_speciale`.
