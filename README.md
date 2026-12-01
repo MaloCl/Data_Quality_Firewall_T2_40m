@@ -18,9 +18,9 @@ Our firewall lets good rows in, sends bad rows to quarantine, alerts the right p
 
 ## Run it on a fresh laptop (≤ 15 min, 8 GB RAM, offline)
 
-1. Prerequisites: Python 3.12, Git
+1. Prerequisites: Python 3.12+, Git
 2. `python -m venv .venv`, then `source .venv/bin/activate` (Windows: `.venv\Scripts\activate`), then `pip install -r requirements.txt`
-3. `bash scripts/demo.sh` *(to be completed by the Custodian)*
+3. `bash scripts/demo.sh` (Windows: `powershell -ExecutionPolicy Bypass -File scripts\demo.ps1`). It resets `data/firewall.duckdb`, builds the 7 daily files with `make_days.py` if they are missing (needs the DVF sample in `data/sample/`, see `docs/data_source.md`), ingests them, prints a summary, then opens the dashboard. Add `--no-dashboard` (Windows: `-NoDashboard`) to skip Streamlit.
 4. Expected result: the 7 days are ingested and the dashboard opens on http://localhost:8501 with the 7-day score trend, quarantine by rule and the alerts.
 5. Broken-file demo: `python src/ingest.py data/broken_live.csv --day 8` → 4 rows quarantined out of 50 (8%, under the 10% file threshold), score 92% = red → alert A2. Rules violated by this file (Steward):
 
@@ -40,9 +40,9 @@ Our firewall lets good rows in, sends bad rows to quarantine, alerts the right p
 | Item | Convention | Provided by | Used by |
 |---|---|---|---|
 | Database | `data/firewall.duckdb` | Custodian | all |
-| `sales_clean` | typed DVF columns + `file_name`, `day`, `loaded_at` | Custodian | Q&P |
+| `sales_clean` | typed DVF columns **except the 4 address columns** (privacy minimisation, `quality_policy.md` §9) + `file_name`, `line_no`, `day`, `loaded_at` | Custodian | Q&P |
 | `sales_quarantine` | raw-text DVF columns + `file_name`, `day`, `line_no`, `rule_ids_failed`, `reason`, `status` (`new`, `fixed`, `replayed`), `quarantined_at`, `replayed_at` | Custodian | Q&P, Steward |
-| `ingestion_log` | `file_name`, `day`, `rows_in`, `rows_ok`, `rows_quarantined`, `file_status` (`accepted`, `rejected`) | Custodian | Q&P |
+| `ingestion_log` | `file_name`, `day`, `rows_in`, `rows_ok`, `rows_quarantined`, `file_status` (`accepted`, `rejected`), `ingested_at` | Custodian | Q&P |
 | `quality_scores` | `day`, `dimension`, `score`, `color` (`green`, `orange`, `red`) — `dimension = 'global'` for the daily score | Q&P | dashboard |
 | `alerts` | `ts`, `day`, `severity` (`P1`, `P2`, `P3`), `rule_id`, `recipient_role`, `message` — never an address, parcel or price | Q&P | dashboard |
 | `rule_id` | `R01`, `R02`… unique, never reused, even after retirement | Steward | Q&P (GX meta), Custodian |
