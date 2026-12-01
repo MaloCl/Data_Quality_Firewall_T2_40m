@@ -24,8 +24,3 @@ Checked automatically by `tests/test_governance.py` (exactly one A per row).
 | 15 | Grant access to quarantine details | A | C | R | | |
 | 16 | Maintain the data dictionary and glossary | C | A/R | C | I | |
 | 17 | Weekly review of the policy and the score trend | A/R | C | C | C | |
-
-Quick answers for Q&A:
-- **Who approves a rule change?** The Lead (row 4), following the procedure in `quality_policy.md` §8.
-- **Who is alerted when a file is rejected?** The Custodian is accountable, the partner resends the file, the Lead is informed (row 10, alert A1).
-- **Who decides what happens to a quarantined row?** The Steward (rows 7 and 8); the Custodian applies the fix and replays (rows 8 and 9).
