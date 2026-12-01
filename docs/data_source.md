@@ -42,7 +42,7 @@ Measured by the Steward on the full, non-degraded file with the catalogue rules:
 | **R17 exact duplicate row** | blocking | **7.27%** | 0% |
 | every other blocking rule | blocking | 0% | 0% |
 
-**Finding for the Lead:** the raw geo-dvf file repeats about 7% of its rows verbatim (2,386 rows). With R17 `blocking`, a raw file would break the 1% calibration rule and be close to the 10% rejection threshold. Choice proposed in v1 (to be recorded by the Lead in `governance/decisions.md`): the partner contract requires de-duplicated deliveries, so the sample is de-duplicated and every duplicate in a daily drop is a real delivery error. The alternative is to set R17 to `warning`.
+**Finding for the Lead:** the raw geo-dvf file repeats about 7% of its rows verbatim (2,386 rows). With R17 `blocking`, a raw file would break the 1% calibration rule and be close to the 10% rejection threshold. **Decision D12** (proposed by the Steward, agreed by the Lead, `governance/decisions.md`): the partner contract forbids exact duplicate rows, so calibration is measured on the de-duplicated sample and every duplicate in a daily drop is a real delivery error. R17 stays `blocking` and quarantines only the 2nd and later occurrences; the original row is kept.
 
 ## Reuse conditions and privacy
 

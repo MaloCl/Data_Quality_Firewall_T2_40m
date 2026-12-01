@@ -5,7 +5,7 @@ Decisions D01 to D12 are the agenda of the conventions meeting on 1 Dec (30 min)
 
 | ID  | Date | Topic | Decision | Decided by | Status |
 |-----|---|---|---|---|---|
-| D01 | 2026-12-01 | Data | geo-dvf file for **one** département, **one** year, medium-sized. Not 57, 67, 68 or 976 (not covered by DVF). Chosen département: `__` | Steward, agreed by Lead | proposed |
+| D01 | 2026-12-01 | Data | geo-dvf file for **one** département, **one** year, medium-sized. Not 57, 67, 68 or 976 (not covered by DVF). Chosen département: 21 (Côte-d'Or), year 2024, 32,808 rows | Steward, agreed by Lead | proposed |
 | D02 | 2026-12-01 | Database | Table and column names in the README (Shared conventions) are frozen. Any change: message to the other three + README update in the same commit | All, agreed by Lead | proposed |
 | D03 | 2026-12-01 | Rules | `rule_id` format `R01`, `R02`…, never reused. Steward sends the list to Q&P before 10 pm | Steward | proposed |
 | D04 | 2026-12-01 | Severities | Three levels: `file`, `blocking`, `warning` (defined in `quality_policy.md` ) | Lead | proposed |
@@ -16,3 +16,4 @@ Decisions D01 to D12 are the agenda of the conventions meeting on 1 Dec (30 min)
 | D09 | 2026-12-01 | Git | Everyone commits their own work, small and often. | Lead | proposed |
 | D10 | 2026-12-01 | Integration | Q&P delivers a `validate(df)` stub tonight (same signature, returns all OK) to unblock the Custodian | Q&P | proposed |
 | D11 | 2026-12-01 | Docs | All documentation, code and slides in English | All | proposed |
+| D12 | 2026-12-01 | Uniqueness | Raw DVF 21/2024 has 7.27% exact duplicate rows (all 40 columns), above the 1% calibration limit. The partner contract forbids exact duplicate rows; calibration is measured on the contract-compliant file (deduplicated sample). R17 stays `blocking` and quarantines only the 2nd and later occurrences, so the original row is kept. As a `warning`, uniqueness would be red every day on real data. Known limit: some identical rows may be distinct lots the export cannot tell apart; in production we would ask the partner for a row identifier instead of deduplicating. | Lead, proposed by Steward | agreed |
