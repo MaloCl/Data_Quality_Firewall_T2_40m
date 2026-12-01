@@ -32,9 +32,8 @@ from src.quality_score import FILE_RULES_IN_REASON, load_policy  # noqa: E402
 
 DB = Path(os.environ.get("FIREWALL_DB", DB_PATH))  # FIREWALL_DB: used by the tests
 
-# Status colors (fixed palette), always shown with a label or an icon
+# Status colors (fixed palette), always shown with a text label
 STATUS_COLORS = {"green": "#0aac23", "orange": "#fbb315", "red": "#dc3c3d"}
-STATUS_ICONS = {"green": "🟢", "orange": "🟠", "red": "🔴"}
 LINE_COLOR = "#257de0"
 NEUTRAL = "#8a8a8a"
 
@@ -144,7 +143,7 @@ def dimension_chart(scores: pd.DataFrame, policy: dict) -> alt.Chart:
 
 # --- Page ---------------------------------------------------------------------
 
-st.set_page_config(page_title="Data Quality Firewall", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="Data Quality Firewall", layout="wide")
 
 head, refresh = st.columns([6, 1])
 head.title("Data Quality Firewall · DVF Côte-d'Or 2024")
@@ -189,7 +188,7 @@ last = daily.iloc[-1]
 k1, k2, k3, k4 = st.columns(4)
 k1.metric(f"Score day {last['day']}", f"{last['score']:g}%", border=True,
           help="Rows accepted / rows received")
-k1.caption(f"{STATUS_ICONS[last['color']]} {last['color']}")
+k1.caption(f"Status: {last['color']}")
 k2.metric("Files rejected", f"{(log['file_status'] == 'rejected').sum()} / {len(log)}", border=True)
 k3.metric("Rows to fix (status new)", int((quarantine["status"] == "new").sum()), border=True)
 k4.metric("Alerts raised", len(alerts), border=True)
@@ -197,11 +196,11 @@ k4.metric("Alerts raised", len(alerts), border=True)
 # Latest alert, then the list
 st.subheader("Alerts")
 if alerts.empty:
-    st.success("No alert raised.", icon="✅")
+    st.success("No alert raised.")
 else:
     a = alerts.iloc[0]
     box = st.error if a["severity"] == "P1" else st.warning
-    box(f"**{a['severity']} · day {a['day']} → {a['recipients']}**  \n{a['message']}", icon="🚨")
+    box(f"**{a['severity']} · day {a['day']} → {a['recipients']}**  \n{a['message']}")
     with st.expander(f"All alerts ({len(alerts)})"):
         st.dataframe(alerts, hide_index=True, column_config={
             "ts": st.column_config.DatetimeColumn("Time", format="YYYY-MM-DD HH:mm:ss"),
