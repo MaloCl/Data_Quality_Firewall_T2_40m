@@ -60,7 +60,7 @@ def _day_score(con, day: int, ingestion: dict) -> float:
 
 def _write(alert: dict, day: int, rule_id: str | None, message: str,
            db_path, log_path: Path) -> dict:
-    ts = datetime.now().replace(microsecond=0)
+    ts = datetime.now()  # full precision: two alerts in the same second stay ordered
     recipients = alert["recipients"]
     with get_connection(db_path) as con:
         con.executemany(
@@ -68,7 +68,7 @@ def _write(alert: dict, day: int, rule_id: str | None, message: str,
             "VALUES (?, ?, ?, ?, ?, ?)",
             [[ts, day, alert["level"], rule_id, role, message] for role in recipients])
 
-    line = (f"{ts} {alert['level']} {alert['id']} day={day} rule={rule_id or '-'} "
+    line = (f"{ts:%Y-%m-%d %H:%M:%S} {alert['level']} {alert['id']} day={day} rule={rule_id or '-'} "
             f"to={','.join(recipients)} | {message}")
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with open(log_path, "a", encoding="utf-8") as f:

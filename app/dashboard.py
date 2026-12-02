@@ -51,7 +51,7 @@ def load_data() -> dict[str, pd.DataFrame]:
                        string_agg(recipient_role, ', ' ORDER BY recipient_role) AS recipients,
                        message
                 FROM alerts GROUP BY ts, day, severity, rule_id, message
-                ORDER BY ts DESC""").df(),
+                ORDER BY ts DESC, day DESC""").df(),
             # No DVF column here: privacy
             "quarantine": con.execute("""
                 SELECT day, file_name, line_no, status, rule_ids_failed, reason
