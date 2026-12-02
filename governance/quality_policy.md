@@ -48,7 +48,7 @@ Calibration is measured on the contract-compliant file: defects the partner cont
 |---|---|---|
 | Green | ≥ 98% | nothing, visible on the dashboard |
 | Orange | 95% to < 98% | visible on the dashboard; the Steward looks at it in the daily review |
-| Red | < 95% | alert A2 (§5) |
+| Red | < 95% | alert A2 (§5), or A1 if the file is rejected |
 
 Thresholds are provisional (v1) and will be confirmed on 2 Dec on the real file; any change follows §8.
 
@@ -59,7 +59,7 @@ Alerts are written to the `alerts` table, to `alerts/alerts.log` and to the cons
 | ID | Event | Condition | Level | Recipients | Response time | Who fixes | Status |
 |---|---|---|---|---|---|---|---|
 | A1 | File rejected | a `file` rule fails or > 10% of rows quarantined | P1 | custodian, lead, partner | 1 business hour; fixed file before the next drop | the partner resends, the Custodian replays | implemented |
-| A2 | Red score | global score < 95% | P2 | steward, lead | same day | the Steward analyses the failing rules, the Custodian applies fixes | implemented |
+| A2 | Red score | global score < 95% and the file was accepted (a rejected file raises A1 only) | P2 | steward, lead | same day | the Steward analyses the failing rules, the Custodian applies fixes | implemented |
 | A3 | Missing file | no file for the expected day | P1 | custodian, partner | 1 business hour | the partner drops the file | documented |
 | A4 | Noisy warning rule | a `warning` rule hits > 5% of the day's rows | P3 | steward | weekly review | the Steward proposes a rule adjustment (§8) | documented |
 | A5 | Stale quarantine | rows with status `new` for more than 2 days | P3 | steward, custodian | 2 business days | the Steward decides, the Custodian fixes or purges | documented |
@@ -112,7 +112,10 @@ The Lead reviews this policy weekly using the 7-day score trend, the most-trigge
 
 ## 11. Rule and threshold change log
 
-| Date | Item | Change | Proposed by | Approved by | PR |
-|---|---|---|---|---|---|
-| 2026-12-01 | Policy | v1.0: dimensions, severities, thresholds, alert matrix | lead | lead | |
-| | Catalogue | v1 of the rule catalogue (R01 to R20) | steward | lead | |
+| Date | Item | Change | Proposed by | Approved by |
+|---|---|---|---|---|
+| 2026-12-01 | Policy | v1.0: dimensions, severities, thresholds, alert matrix | lead | lead |
+| 2026-12-01 | Catalogue | v1 of the rule catalogue (R01 to R20) | steward | lead |
+| 2026-12-01 | Privacy (§9) | Minimisation reworded to match the code: address columns not in sales_clean, full row kept in restricted quarantine (D14) | lead | lead |
+| 2026-12-01 | R17 | Stays blocking, 2nd occurrence only; calibration on contract-compliant file (D13) | steward | lead |
+| 2026-12-02 | Alert matrix | A2 not sent when the file is rejected (A1 covers it); one alert per file per day, highest level wins | quality_privacy | lead |

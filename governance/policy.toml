@@ -62,6 +62,7 @@ level = "P2"
 recipients = ["steward", "lead"]
 response = "same day"
 implemented = true
+suppressed_by = "A1"
 
 [[alerts]]
 id = "A3"
