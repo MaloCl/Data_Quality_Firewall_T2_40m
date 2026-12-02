@@ -50,8 +50,6 @@ Calibration is measured on the contract-compliant file: defects the partner cont
 | Orange | 95% to < 98% | visible on the dashboard; the Steward looks at it in the daily review |
 | Red | < 95% | alert A2 (§5), or A1 if the file is rejected |
 
-Thresholds are provisional (v1) and will be confirmed on 2 Dec on the real file; any change follows §8.
-
 ## 5. Alert matrix
 
 Alerts are written to the `alerts` table, to `alerts/alerts.log` and to the console. In production the same message would go to the team's on-call channel (email or chat); the recipient is always a **role**, never an address.
@@ -112,10 +110,10 @@ The Lead reviews this policy weekly using the 7-day score trend, the most-trigge
 
 ## 11. Rule and threshold change log
 
-| Date | Item | Change | Proposed by | Approved by |
-|---|---|---|---|---|
-| 2026-12-01 | Policy | v1.0: dimensions, severities, thresholds, alert matrix | lead | lead |
-| 2026-12-01 | Catalogue | v1 of the rule catalogue (R01 to R20) | steward | lead |
-| 2026-12-01 | Privacy (§9) | Minimisation reworded to match the code: address columns not in sales_clean, full row kept in restricted quarantine (D14) | lead | lead |
-| 2026-12-01 | R17 | Stays blocking, 2nd occurrence only; calibration on contract-compliant file (D13) | steward | lead |
-| 2026-12-02 | Alert matrix | A2 not sent when the file is rejected (A1 covers it); one alert per file per day, highest level wins | quality_privacy | lead |
+| Date | Item | Change                                                                                                              | Proposed by | Approved by |
+|---|---|---------------------------------------------------------------------------------------------------------------------|---|---|
+| 2026-12-01 | Policy | v1.0: dimensions, severities, thresholds, alert matrix                                                              | lead | lead |
+| 2026-12-01 | Catalogue | v1 of the rule catalogue (R01 to R20)                                                                               | steward | lead |
+| 2026-12-01 | Privacy (§9) | Minimisation reworded to match the code: address columns not in sales_clean, full row kept in restricted quarantine | lead | lead |
+| 2026-12-01 | R17 | Stays blocking, 2nd occurrence only; calibration on contract-compliant file (D12)                                   | steward | lead |
+| 2026-12-02 | Alert matrix | A2 not sent when the file is rejected (A1 covers it); one alert per file per day, highest level wins                | quality_privacy | lead |

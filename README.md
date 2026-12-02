@@ -1,4 +1,4 @@
-# Data Quality Firewall — Group <n>
+# Data Quality Firewall
 
 **Topic:** 2 · Data Quality Firewall  ·  **Team:** T2 40m²
 
